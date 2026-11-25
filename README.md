@@ -82,9 +82,10 @@ moodle versions. The following attributes can be overwritten or defined:
 - `main-php`: The main PHP version for the plugin.
 - `main-db`: The main database for the plugin. This can be `pgsql`, `mariadb` or `mysqli`.
 - `moodle-testmatrix`: The Moodle test matrix. The test matrix defines different Moodle versions, php versions and databases
-  that the plugin should be tested against the PHPUnit and Behat tests. If not defined, the workflow will
-  only use the main-moodle, main-php and main-db properties. If the plugin wants to support multiple
-  Moodle versions, the test matrix should be defined.
+  that the plugin should be tested against the PHPUnit and Behat tests. If not defined, the default test matrix
+  from this repository's `defaults.json` is used. Set it to `{}` to only test against the main-moodle, main-php
+  and main-db properties. A Moodle version without `php` or `db` uses main-php or main-db. Define your own test
+  matrix if the plugin supports different Moodle versions than the default one.
 - `additional_plugins`: An array of additional plugins. When plugins depend on other plugins, this property can be used to
   define the additional plugins that should be installed during the tests, as otherwise the workflow
   fails. Set this if your plugin depends on other plugins that are not part of the Moodle core.
