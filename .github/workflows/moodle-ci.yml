@@ -277,6 +277,7 @@ jobs:
           fi
 
       - name: Behat features
+        id: behat
         if: ${{ always() }}
         run: moodle-plugin-ci behat --profile chrome --auto-rerun 0
 
