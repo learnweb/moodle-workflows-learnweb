@@ -241,6 +241,12 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.setup_jobs.outputs.test_matrix) }}
     services: *db-services
+    env:
+      # Measure code coverage only in the job that runs the main combination (main-moodle, main-php, main-db).
+      COVERAGE: >-
+        ${{ matrix.moodle-branch == fromJSON(needs.setup_jobs.outputs.static_matrix).include[0]['moodle-branch']
+        && matrix.php == fromJSON(needs.setup_jobs.outputs.static_matrix).include[0].php
+        && matrix.database == fromJSON(needs.setup_jobs.outputs.static_matrix).include[0].database }}
     steps:
       - name: Check out repository code
         uses: actions/checkout@v6
@@ -253,7 +259,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           ini-values: max_input_vars=5000, opcache.enable_cli=1, opcache.jit=disable
-          coverage: none
+          coverage: ${{ env.COVERAGE == 'true' && 'pcov' || 'none' }}
 
       - name: Initialise moodle-plugin-ci
         run: |
@@ -280,7 +286,7 @@ jobs:
 
       - name: PHPUnit tests
         if: ${{ !cancelled() }}
-        run: moodle-plugin-ci phpunit
+        run: moodle-plugin-ci phpunit ${{ env.COVERAGE == 'true' && '--coverage-text' || '' }}
 
       - name: PHPUnit tests for subplugins
         if: ${{ !cancelled() && hashFiles('plugin/db/subplugins.json') != '' }}
